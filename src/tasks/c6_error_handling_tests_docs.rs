@@ -8,7 +8,10 @@
 // character of a string or an error message "Empty string" if the string is empty.
 
 pub fn first_char(text: &str) -> Result<char, String> {
-    !unimplemented!()
+    match text.chars().next() {
+        Some(c) => Ok(c),
+        None => Err(String::from("Empty string")),
+    }
 }
 
 // ----- 2 --------------------------------------
@@ -17,7 +20,14 @@ pub fn first_char(text: &str) -> Result<char, String> {
 // be parsed (if it is not an integer) return the `Err("Invalid number")` result.
 
 pub fn read_numbers_from_str(line: &str) -> Result<Vec<i32>, String> {
-    !unimplemented!()
+    let mut res = vec![];
+    for s in line.split_whitespace() {
+        match s.parse::<i32>() {
+            Ok(n) => res.push(n),
+            Err(_) => return Err(String::from("Invalid number")),
+        }
+    }
+    Ok(res)
 }
 
 // OPTION
@@ -43,7 +53,9 @@ impl UserProfile {
     }
 
     pub fn get_email_domain(&self) -> Option<String> {
-        !unimplemented!()
+        let email = self.email.as_ref()?;
+        let domain = email.split('@').last()?;
+        Some(domain.to_string())
     }
 }
 
@@ -63,6 +75,36 @@ fn factorial(n: u32) -> u64 {
 #[cfg(test)]
 mod factorial_tests {
     // IMPLEMENT HERE:
+    use crate::tasks::c6_error_handling_tests_docs::factorial;
+
+    #[test]
+    fn test_factorial_zero() {
+        assert_eq!(factorial(0), 1);
+    }
+
+    #[test]
+    fn test_factorial_one() {
+        assert_eq!(factorial(1), 1);
+    }
+
+    #[test]
+    fn test_factorial_two() {
+        assert_eq!(factorial(2), 2);
+    }
+
+    #[test]
+    fn test_factorial_some_numbers() {
+        assert_eq!(factorial(3), 6);
+        assert_eq!(factorial(4), 24);
+        assert_eq!(factorial(5), 120);
+        assert_eq!(factorial(10), 3628800);
+    }
+
+    #[test]
+    fn test_factorial_recursion() {
+        assert_eq!(factorial(7), 7 * factorial(6));
+        assert_eq!(factorial(15), 15 * factorial(14));
+    }
 }
 
 // ----- 5 --------------------------------------
@@ -84,6 +126,26 @@ fn is_prime(number: u64) -> bool {
 #[cfg(test)]
 mod prime_tests {
     // IMPLEMENT HERE:
+    use crate::tasks::c6_error_handling_tests_docs::is_prime;
+    #[test]
+    fn test_primes() {
+        assert!(is_prime(2));
+        assert!(is_prime(3));
+        assert!(is_prime(7));
+        assert!(is_prime(67));
+        assert!(is_prime(1321));
+        assert!(is_prime(62701));
+    }
+
+    #[test]
+    fn test_non_primes() {
+        assert!(!is_prime(0));
+        assert!(!is_prime(1));
+        assert!(!is_prime(4));
+        assert!(!is_prime(57)); // Grothendieck prime hehe
+        assert!(!is_prime(62703));
+        assert!(!is_prime(999999));
+    }
 }
 
 // WRITING DOCS
@@ -104,13 +166,17 @@ mod prime_tests {
 // - For the `average` method additionally write an example of its usage.
 
 #[allow(dead_code)]
+/// a temperature log storing daily temperature readings for a certain city
 pub struct TemperatureLog {
+    /// the city's name
     pub city: String,
+    /// the array with temperature readings
     pub readings: Vec<f64>,
 }
 
 #[allow(dead_code)]
 impl TemperatureLog {
+    /// constructor method for the struct creating a log with empty list of readings
     pub fn new(city: &str) -> Self {
         Self {
             city: city.to_string(),
@@ -118,10 +184,13 @@ impl TemperatureLog {
         }
     }
 
+    /// adds a f64 reading of temperature to the log
     pub fn add_reading(&mut self, value: f64) {
         self.readings.push(value);
     }
 
+    /// returns the average temperature across all readings for the city. if no readings, returns
+    /// None.
     pub fn average(&self) -> Option<f64> {
         if self.readings.is_empty() {
             return None;
